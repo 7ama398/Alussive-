@@ -1,0 +1,166 @@
+                u940.TextSize = 9
+                u940.Parent = r11
+                local u941
+                local u942 = {}
+
+                local function u943(r0)
+                    return (r0 - u934) / (u935 - u934)
+                end
+
+                function u942.set_range(r0, r1, r2, r3)
+                    local r7 = math.floor(math.clamp(r1, u934, u935) * u932 + 0.5) / u932
+                    local r6 = math.floor(math.clamp(r2, u934, u935) * u932 + 0.5) / u932
+
+                    if not (r6 < r7) then
+                        local r18 = r6
+                        r6 = r7
+                        r7 = r18
+                    end
+
+                    local r4 = u931 == 0 and 1 or math.max((u935 - u934) * (0.5 / math.max(u932, 1)), 1 / u932)
+                    local r8 = u941
+
+                    if u941 and r7 - r6 < r4 then
+                        if u941 == "low" then
+                            r6 = math.clamp(r7 - r4, u934, u935)
+                        else
+                            r7 = math.clamp(r6 + r4, u934, u935)
+                        end
+                    end
+
+                    u864._config._flags[u930.flag] = {L = r6, H = r7}
+                    u940.Text = u933(r6) .. " - " .. u933(r7)
+                    local r12 = u943(r6)
+                    local r4_2 = u943(r7)
+                    u937.Position = u821.new(r12, 0, 0.5, 0)
+                    u937.Size = u821.new(math.max(r4_2 - r12, 0.02), 0, 1, 0)
+                    u938.Position = u821.new(r12, 0, 0.5, 0)
+                    u939.Position = u821.new(r4_2, 0, 0.5, 0)
+                    u930.callback(r6, r7)
+
+                    if not r3 and not u930.ignoresaved then
+                        u867:save(u796.GameId, u864._config)
+                    end
+                end
+
+                function u942.pick_which(r0, r1)
+                    local r2 = u934 + (u935 - u934) * math.clamp((r1 - u936.AbsolutePosition.X) / u936.AbsoluteSize.X, 0, 1)
+                    local r4 = u864._config._flags[u930.flag].H
+
+                    if math.abs(r2 - u864._config._flags[u930.flag].L) <= math.abs(r2 - r4) then
+                        return "low"
+                    end
+
+                    return "high"
+                end
+
+                function u942.update_from_mouse(r0)
+                    local r1 = u864._config._flags[u930.flag]
+
+                    if not r1 or not u941 then
+                        return
+                    end
+
+                    local r2 = u934 + (u935 - u934) * math.clamp((u860.X - u936.AbsolutePosition.X) / u936.AbsoluteSize.X, 0, 1)
+                    local r3 = r1.L
+                    local r11 = r1.H
+
+                    if u941 == "low" then
+                        u942:set_range(math.min(r2, r11), r11, true)
+                    elseif u941 == "high" then
+                        local r9 = math.max(r2, r3)
+                        u942:set_range(r3, r9, true)
+                    end
+                end
+
+                u864._config._flags[u930.flag] = {L = r23, H = r24}
+                u942:set_range(r23, r24, true)
+
+                local function u944(r0)
+                    u863:disconnect("dsl_drag_" .. u930.flag)
+                    u863:disconnect("dsl_end_" .. u930.flag)
+                    u941 = r0
+                    u942:update_from_mouse()
+
+                    local function r0_2()
+                        u942:update_from_mouse()
+                    end
+
+                    u863["dsl_drag_" .. u930.flag] = u860.Move:Connect(r0_2)
+
+                    local function r0_3(r0)
+                        if r0.UserInputType ~= u824.UserInputType.MouseButton1 and r0.UserInputType ~= u824.UserInputType.Touch then
+                            return
+                        end
+
+                        u863:disconnect("dsl_drag_" .. u930.flag)
+                        u863:disconnect("dsl_end_" .. u930.flag)
+                        u941 = nil
+
+                        if not u930.ignoresaved then
+                            u867:save(u796.GameId, u864._config)
+                        end
+                    end
+
+                    u863["dsl_end_" .. u930.flag] = u830.InputEnded:Connect(r0_3)
+                end
+
+                u938.InputBegan:Connect(function(r0)
+                    if r0.UserInputType == u824.UserInputType.MouseButton1 or r0.UserInputType == u824.UserInputType.Touch then
+                        u944("low")
+                    end
+                end)
+
+                u939.InputBegan:Connect(function(r0)
+                    if r0.UserInputType == u824.UserInputType.MouseButton1 or r0.UserInputType == u824.UserInputType.Touch then
+                        u944("high")
+                    end
+                end)
+
+                u936.InputBegan:Connect(function(r0)
+                    if r0.UserInputType ~= u824.UserInputType.MouseButton1 and r0.UserInputType ~= u824.UserInputType.Touch then
+                        return
+                    end
+
+                    u944(u942:pick_which(r0.Position.X))
+                end)
+
+                return u942
+            end
+
+            function u901.create_dropdown(r0, u945)
+                if not u945.Order then
+                    u900 = u900 + 1
+                end
+
+                local u946 = {_state = false, _size = 0}
+                local u947 = false
+                local u948 = false
+                local u949 = u945.search and 26 or 0
+
+                if not u945.Order then
+                    if r0._size == 0 then
+                        r0._size = 11
+                    end
+
+                    r0._size = r0._size + 45
+                    u917()
+                end
+
+                if not u864._config._flags[u945.flag] then
+                    u864._config._flags[u945.flag] = {}
+                end
+
+                local u950 = {}
+                local u951 = u859.new("TextButton")
+                u951.Text = ""
+                u951.AutoButtonColor = false
+                u951.BackgroundTransparency = 1
+                u951.Name = "Dropdown"
+                u951.Size = u821.new(0, 207, 0, 39)
+                u951.BorderSizePixel = 0
+                u951.Parent = u916
+                u951.LayoutOrder = u945.Order and u945.OrderValue or u900
+                local r3 = u859.new("TextLabel")
+                r3.FontFace = Font.new("rbxasset://fonts/families/GothamSSm.json", u824.FontWeight.SemiBold)
+                r3.TextSize = 11
